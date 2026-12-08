@@ -27,6 +27,8 @@ func main() {
 		err = runEval(os.Args[2:])
 	case "check":
 		err = runCheck(os.Args[2:])
+	case "serve":
+		err = runServe(os.Args[2:])
 	case "-h", "--help", "help":
 		usage()
 		return
@@ -47,7 +49,8 @@ func usage() {
 
 Usage:
   vexguard eval  --cases evals/cases --policies policies --out evals/report.md [--json evals/report.json] [--judge] [--gate]
-  vexguard check --policies policies [--judge]   (reads one Exchange JSON from stdin)`)
+  vexguard check --policies policies [--judge]   (reads one Exchange JSON from stdin)
+  vexguard serve --addr :8080 --db vexguard.db --policies policies [--upstream-url URL --upstream-model MODEL] [--judge]`)
 }
 
 func runEval(args []string) error {
