@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-obsidian: #0B0E11;
+  --color-graphite: #12161C;
+  --color-panel: #171D26;
+  --color-elevated: #1E2632;
+  --color-wire: #252E3D;
+  --color-wire-strong: #364357;
+
+  --color-ink: #ECF1F7;
+  --color-ink-secondary: #98A6B8;
+  --color-ink-muted: #708096;
+
+  --color-signal: #38BDF8;
+  --color-pass: #10B981;
+  --color-redact: #F59E0B;
+  --color-block: #EF4444;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    background-color: var(--color-obsidian);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(56, 189, 248, 0.28);
+    color: #ECF1F7;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #38BDF8;
+    outline-offset: 2px;
+  }
+
+  /* Precision instrument scrollbar */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0B0E11;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #252E3D;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #364357;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle precision PCB dot-grid texture for circuit board panel */
+.pcb-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Hide scrollbar for horizontal level strip while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

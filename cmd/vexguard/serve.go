@@ -5,11 +5,13 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"path"
 	"strings"
 	"syscall"
 	"time"
@@ -21,6 +23,7 @@ import (
 	"github.com/Toyar-mo/Vexguard/internal/proxy"
 	"github.com/Toyar-mo/Vexguard/internal/ratelimit"
 	"github.com/Toyar-mo/Vexguard/internal/store"
+	"github.com/Toyar-mo/Vexguard/web"
 )
 
 const defaultCORSOrigins = "http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173"
@@ -196,9 +199,17 @@ func buildServer(ctx context.Context, opts serveOptions) (*http.Server, func(), 
 		return nil, nil, err
 	}
 
+	distFS, err := web.DistFS()
+	if err != nil {
+		cancelCleanup()
+		_ = st.Close()
+		return nil, nil, fmt.Errorf("load embedded web assets: %w", err)
+	}
+
 	mux := http.NewServeMux()
 	arenaHandler.Register(mux)
 	proxyHandler.Register(mux)
+	mux.Handle("GET /", newSPAHandler(distFS))
 
 	srv := &http.Server{
 		Addr:              opts.Addr,
@@ -229,4 +240,39 @@ func splitCSV(raw string) []string {
 		}
 	}
 	return out
+}
+
+func newSPAHandler(distFS fs.FS) http.Handler {
+	fileServer := http.FileServerFS(distFS)
+	indexHTML, _ := fs.ReadFile(distFS, "index.html")
+
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Never fall back to index.html for unknown API or proxy paths.
+		if strings.HasPrefix(r.URL.Path, "/api/") || strings.HasPrefix(r.URL.Path, "/v1/") {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"error":{"code":"NOT_FOUND","message":"endpoint not found"}}`))
+			return
+		}
+
+		cleanPath := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
+		if cleanPath != "" && cleanPath != "." {
+			if info, err := fs.Stat(distFS, cleanPath); err == nil && !info.IsDir() {
+				if strings.HasPrefix(cleanPath, "assets/") {
+					w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+				}
+				fileServer.ServeHTTP(w, r)
+				return
+			}
+		}
+
+		if len(indexHTML) == 0 {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(indexHTML)
+	})
 }
