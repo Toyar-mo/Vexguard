@@ -124,4 +124,6 @@ vexguard/
 - **D4–6**：OpenAI 兼容透明代理（`/v1/chat/completions` 入站 + 出站双向检查，含流式与 `tool_calls` 拦截）、竞技场 API、SSE 逐层实时事件流、SQLite 审计与回放存储（`modernc.org/sqlite`）。
 - **D7–10**：Mobile-First 前端（Vite + React + TS + Tailwind + Framer Motion，`go:embed` 打包进单二进制）：5 层防线电路动画、攻击对话区、蓝队自定义金库面板、Trace 回放抽屉。
 - **D11–12**：6 个递增难度官方闯关关卡、分享战报海报、BYOK（自带 Key）模式。
-- **D13–14**：单容器 Docker 部署、GitHub Actions 评测门禁 CI 与演示动图。
+- **D13–14**：单容器 Docker 部署与演示动图。
+
+> CI（`go vet` / `go test` / `eval --gate`）已随本次发布卫生补齐，见 [.github/workflows/ci.yml](.github/workflows/ci.yml)；代码以 [Apache-2.0](LICENSE) 授权。
