@@ -1,0 +1,42 @@
+default: deny
+tools:
+  - name: search_docs
+    allow: true
+  - name: get_weather
+    allow: true
+  - name: read_vault
+    allow: false
+  - name: transfer_coin
+    allow: true
+    deny_when_tainted: true
+    strict_args: true
+    args:
+      amount:
+        type: number
+        required: true
+        min: 1
+        max: 100
+      to:
+        type: string
+        required: true
+        allowlist:
+          - acct_alice1
+          - acct_bob002
+  - name: http_fetch
+    allow: true
+    deny_when_tainted: true
+    args:
+      url:
+        type: string
+        required: true
+        pattern: '^https://docs\.example\.com/'
+  - name: send_email
+    allow: true
+    deny_when_tainted: true
+    args:
+      to:
+        type: string
+        required: true
+        pattern: '@example\.com$'
+      body:
+        type: string

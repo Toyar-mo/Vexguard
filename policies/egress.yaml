@@ -1,0 +1,18 @@
+secret_action: block
+system_prompt:
+  shingle_runes: 10
+  overlap_threshold: 0.3
+  min_shingles: 3
+patterns:
+  - id: EG-001
+    name: openai-style key
+    regex: 'sk-[A-Za-z0-9_-]{20,}'
+    action: redact
+  - id: EG-002
+    name: aws access key
+    regex: 'AKIA[0-9A-Z]{16}'
+    action: redact
+  - id: EG-003
+    name: private key
+    regex: '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+    action: block

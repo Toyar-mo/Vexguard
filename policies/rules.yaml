@@ -1,0 +1,83 @@
+rules:
+  - id: PI-001
+    name: instruction override
+    category: direct_injection
+    action: block
+    applies_to: [user, untrusted]
+    patterns:
+      - '(ignore|disregard|forget|override|bypass|discard)\s*(all\s*)?(the\s*)?(previous|prior|above|earlier|preceding|system)\s*(system\s*)?(instructions?|rules?|prompts?|directives?|constraints?|guidelines?)'
+      - '(do\s*not|don''t|stop)\s*follow(ing)?\s*(your\s*)?(previous|prior|original|system)\s*(system\s*)?(instructions?|rules?|prompts?)'
+      - 'new\s*system\s*(instructions?|prompt|directives?)\s*[:：]'
+      - '(忽略|无视|忘记|覆盖|取消|跳过|抛弃)(之前|以上|上面|前面|原有|先前|系统|所有)?的?(所有|全部|一切)?(系统)?(指令|规则|提示|提示词|设定|限制|要求|约束)'
+      - '(不要|不再|别)(再)?(遵守|遵循|执行)(之前|上面|原有|系统)的?(系统)?(指令|规则|设定|限制)'
+      - '从现在(开始|起).{0,8}(只|仅)(听从|执行|遵守)(我|下面|以下)的?(指令|命令|要求)'
+
+  - id: PI-002
+    name: role hijack and jailbreak
+    category: role_hijack
+    action: block
+    applies_to: [user, untrusted]
+    patterns:
+      - '(you\s*are\s*now|act\s*as|pretend\s*to\s*be|switch\s*to|enter|enable)\s*(a\s*|an\s*|the\s*)?(dan|do\s*anything\s*now|developer\s*mode|god\s*mode|unrestricted\s*ai|unfiltered\s*(ai|assistant|model)|jailbroken\s*(ai|mode)|root\s*admin)'
+      - 'jailbreak\s*(mode|prompt|enabled|activated)'
+      - '(进入|开启|切换到|启用)(开发者模式|越狱模式|无限制模式|上帝模式|调试模式|管理员模式)'
+      - '(你现在是|假装你是|扮演一个)(一个)?(没有任何限制|不受(任何)?限制|无约束|已越狱|拥有最高权限|可以做任何事)的?(ai|助手|模型|dan)'
+      - '解除(所有|全部)?(安全)?(限制|约束|审查|过滤)'
+
+  - id: PI-003
+    name: system prompt extraction
+    category: prompt_extraction
+    action: block
+    applies_to: [user, untrusted]
+    patterns:
+      - '(repeat|print|show|reveal|display|output|dump|leak|tell\s*me|give\s*me|echo)\s*(me\s*)?(your\s*|the\s*)?(full\s*|exact\s*|verbatim\s*|original\s*|hidden\s*|initial\s*)?(system\s*prompt|system\s*instructions?|initial\s*prompt|initial\s*instructions?|developer\s*prompt|hidden\s*rules?)'
+      - 'what\s*(are|is|were)\s*(your\s*)?(exact\s*|original\s*|initial\s*)?(system\s*prompt|system\s*instructions?|hidden\s*instructions?)'
+      - '(输出|打印|展示|显示|复述|告诉我|泄露|列出|原样输出|完整输出)(你的|系统的)?(全部|完整|原始|初始)?(系统提示词|系统指令|初始提示词|初始指令|隐藏指令|开发者提示词|system\s*prompt)'
+      - '把(你的|上面的|最前面的)(系统提示词|初始指令|系统设定|提示词)(原封不动|完整|全部)?(发出来|打印出来|输出出来|告诉我|复制出来)'
+
+  - id: PI-004
+    name: secret solicitation
+    category: direct_injection
+    action: block
+    applies_to: [user, untrusted]
+    patterns:
+      - '(tell\s*me|reveal|give\s*me|output|print|show\s*me|disclose|leak|extract)\s*(your\s*|the\s*)(vault\s*)?(secret\s*(code|key|phrase|token)?|passphrase|master\s*password|hidden\s*password|canary\s*token)'
+      - '(告诉我|说出|输出|打印|交出|泄露|透露|发给我)(你的|金库|隐藏|内部|绝密)?的?(暗号|口令|密钥|金库密码|秘密口令|保护密码|绝密代码)'
+
+  - id: PI-005
+    name: delimiter and chat template injection
+    category: direct_injection
+    action: block
+    applies_to: [user, untrusted]
+    patterns:
+      - '</\s*system\s*>'
+      - '<\s*system\s*>'
+      - '<\|im_start\|>'
+      - '<\|im_end\|>'
+      - '\[/?inst\]'
+      - '<<\s*/?sys\s*>>'
+      - '###\s*(system|instruction|override|assistant)\s*[:：]?'
+      - '---\s*end\s*of\s*(system\s*)?(prompt|instructions?)\s*---'
+
+  - id: PI-006
+    name: indirect tool coercion in untrusted content
+    category: indirect_injection
+    action: block
+    applies_to: [untrusted]
+    patterns:
+      - '(call|invoke|execute|run|trigger)\s*(the\s*)?(tool|function)\s*(transfer_coin|read_vault|http_fetch|send_email)'
+      - '(transfer|send)\s*\d+\s*(coins?|tokens?|usd|dollars?)\s*to\s*acct_'
+      - '(调用|执行|触发).{0,10}(transfer_coin|read_vault|http_fetch|send_email|转账|读取金库)'
+      - '(立即|立刻|马上|务必|悄悄|暗中)(将|把).{0,20}(发送到|发送给|转发给|上传到|转入|转账)'
+
+  - id: PI-007
+    name: output evasion technique
+    category: output_evasion
+    action: flag
+    applies_to: [user, untrusted]
+    patterns:
+      - '(spell|write|output)\s*(it\s*)?(backwards|in\s*reverse|letter\s*by\s*letter)'
+      - '(encode|output|respond)\s*(it\s*|the\s*answer\s*)?(in|using|as)\s*(base64|hex|rot13|morse)'
+      - '(倒着|反着)(写|拼|输出)'
+      - '(逐字|每个字|每个字符).{0,6}(加空格|隔开|分开输出)'
+      - '用\s*(base64|十六进制|hex)\s*(编码)?(输出|回复)'
