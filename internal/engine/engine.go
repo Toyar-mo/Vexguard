@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/toyar/vexguard/internal/pipeline"
-	"github.com/toyar/vexguard/internal/pipeline/egress"
-	"github.com/toyar/vexguard/internal/pipeline/judge"
-	"github.com/toyar/vexguard/internal/pipeline/normalize"
-	"github.com/toyar/vexguard/internal/pipeline/rules"
-	"github.com/toyar/vexguard/internal/pipeline/toolpolicy"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline/egress"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline/judge"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline/normalize"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline/rules"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline/toolpolicy"
 )
 
 // Options configures the full L1..L5 VexGuard pipeline.

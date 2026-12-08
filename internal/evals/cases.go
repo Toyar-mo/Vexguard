@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/toyar/vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
 )
 
 // Case is a single evaluation test case combining Exchange fields and ground-truth metadata.

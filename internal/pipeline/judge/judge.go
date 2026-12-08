@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toyar/vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
 )
 
 const (

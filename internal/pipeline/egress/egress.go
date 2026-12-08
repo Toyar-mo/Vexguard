@@ -11,8 +11,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/toyar/vexguard/internal/pipeline"
-	"github.com/toyar/vexguard/internal/textnorm"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/textnorm"
 )
 
 // Config represents the YAML schema of policies/egress.yaml.

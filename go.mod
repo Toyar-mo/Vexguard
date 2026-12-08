@@ -1,4 +1,4 @@
-module github.com/toyar/vexguard
+module github.com/Toyar-mo/Vexguard
 
 go 1.27.4
 

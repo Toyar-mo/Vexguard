@@ -5,7 +5,7 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"github.com/toyar/vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
 )
 
 const testToolsYAML = `

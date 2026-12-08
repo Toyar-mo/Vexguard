@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toyar/vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
 )
 
 func TestRulesLoadValidationAndMatching(t *testing.T) {

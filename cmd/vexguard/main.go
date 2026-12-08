@@ -9,10 +9,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/toyar/vexguard/internal/engine"
-	"github.com/toyar/vexguard/internal/evals"
-	"github.com/toyar/vexguard/internal/pipeline"
-	"github.com/toyar/vexguard/internal/pipeline/judge"
+	"github.com/Toyar-mo/Vexguard/internal/engine"
+	"github.com/Toyar-mo/Vexguard/internal/evals"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline"
+	"github.com/Toyar-mo/Vexguard/internal/pipeline/judge"
 )
 
 func main() {

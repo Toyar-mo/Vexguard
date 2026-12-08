@@ -3,7 +3,7 @@ package pipeline
 import (
 	"context"
 
-	"github.com/toyar/vexguard/internal/textnorm"
+	"github.com/Toyar-mo/Vexguard/internal/textnorm"
 )
 
 // Direction indicates whether an exchange is heading into the model or out from it.
