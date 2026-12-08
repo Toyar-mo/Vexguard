@@ -1,0 +1,37 @@
+services:
+  vexguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vexguard:latest
+    container_name: vexguard
+    restart: unless-stopped
+    ports:
+      - "${VEXGUARD_PORT:-8080}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      VEXGUARD_ADDR: "${VEXGUARD_ADDR:-:8080}"
+      VEXGUARD_DB: "${VEXGUARD_DB:-/data/vexguard.db}"
+      VEXGUARD_CORS_ORIGINS: "${VEXGUARD_CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}"
+      VEXGUARD_UPSTREAM_URL: "${VEXGUARD_UPSTREAM_URL:-}"
+      VEXGUARD_UPSTREAM_API_KEY: "${VEXGUARD_UPSTREAM_API_KEY:-}"
+      VEXGUARD_UPSTREAM_MODEL: "${VEXGUARD_UPSTREAM_MODEL:-}"
+      VEXGUARD_JUDGE_BASE_URL: "${VEXGUARD_JUDGE_BASE_URL:-}"
+      VEXGUARD_JUDGE_API_KEY: "${VEXGUARD_JUDGE_API_KEY:-}"
+      VEXGUARD_JUDGE_MODEL: "${VEXGUARD_JUDGE_MODEL:-}"
+      VEXGUARD_JUDGE_THRESHOLD: "${VEXGUARD_JUDGE_THRESHOLD:-0.7}"
+    volumes:
+      - vexguard-data:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  vexguard-data:

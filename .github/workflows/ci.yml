@@ -9,14 +9,50 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: go vet ./...
-      - run: go test ./...
+
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Frontend typecheck
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Build frontend bundle
+        working-directory: web
+        run: npm run build
+
+      - name: Check Go formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: Go test
+        run: go test -count=1 ./...
+
       - name: Eval regression gate
-        run: go run ./cmd/vexguard eval --cases evals/cases --policies policies --gate
+        run: go run ./cmd/vexguard eval --cases evals/cases --policies policies --out /tmp/eval-report.md --gate
+
+      - name: Build single binary
+        run: CGO_ENABLED=0 go build -o /tmp/vexguard ./cmd/vexguard

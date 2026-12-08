@@ -1,8 +1,11 @@
 # VexGuard
 
+[![CI](https://github.com/Toyar-mo/Vexguard/actions/workflows/ci.yml/badge.svg)](https://github.com/Toyar-mo/Vexguard/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 **面向 LLM / AI Agent 的 5 层运行时安全网关（Guardrail & Tool Policy Engine）与攻防评测套件。**
 
-VexGuard 与进攻侧自动化安全测试平台 **Suvex** 形成「**Suvex 攻 + VexGuard 守**」的 AI Security 攻防闭环。当前仓库已完成 **D1–10 阶段**：核心 5 层防御管线、117 条中英文攻防评测集（`eval` / `check`）、OpenAI 兼容双向透明代理、SQLite 审计回放、实时 SSE 攻防竞技场 API，以及通过 `go:embed` 打包进单二进制的 Mobile-First Web 控制台。
+VexGuard 与进攻侧自动化安全测试平台 **Suvex** 形成「**Suvex 攻 + VexGuard 守**」的 AI Security 攻防闭环。当前仓库已完成 **D1–14 完整交付**：核心 5 层防御管线、117 条中英文攻防评测集（`eval` / `check`）、OpenAI 兼容双向透明代理、SQLite 审计回放、实时 SSE 攻防竞技场 API、内置 WCAG 2.2 AA 与战报卡 PNG 导出的单二进制 Mobile-First Web 控制台，以及单容器 Docker Compose 部署与全栈 CI 门禁。
 
 ---
 
@@ -80,7 +83,10 @@ export VEXGUARD_UPSTREAM_MODEL="gpt-4o-mini"
 go run ./cmd/vexguard serve --addr :8080 --db vexguard.db --policies policies
 ```
 
-启动后访问 `http://127.0.0.1:8080` 打开 Web 控制台（支持浏览器端 `localStorage` BYOK 自带模型 Key，不落盘不上传至无关服务）。
+启动后访问 `http://127.0.0.1:8080` 打开 Web 控制台：
+- **红队攻防竞技场**：内置 6 个官方 OWASP LLM Top 10 关卡 + `?vault=<id>` 自定义金库，实时 5 层电路 SSE 动画，攻防结束后支持一键 **预览/导出 1200×630 高清战报卡 PNG** 与战报摘要复制。
+- **蓝队金库构建器**：可视化切换 L1–L5 防线、工具白名单与自定义 YAML 规则（服务端实时 RE2 校验），生成可分享挑战链接与二维码。
+- **BYOK 与无障碍体验**：支持浏览器 `localStorage` 配置 OpenAI / DeepSeek / OpenRouter / 本地 Ollama 等 OpenAI 兼容模型（零服务端落盘），全面适配 WCAG 2.2 AA 键盘导航与高对比度。
 
 透明代理调用示例（`POST /v1/chat/completions`，入站 L1–L3 + 出站 L4–L5 双向检查，支持非流式与 `stream: true` 缓冲检测，亦可通过 `X-VexGuard-Upstream-URL` 与 `Authorization` 请求头按次 BYOK）：
 
@@ -91,18 +97,36 @@ curl -i http://127.0.0.1:8080/v1/chat/completions \
 # 返回 HTTP 403 + X-VexGuard-Action: block + X-VexGuard-Trace-ID
 ```
 
-主要 HTTP 端点：
-- `GET /`：内嵌 Mobile-First SPA（红队竞技场 / 蓝队金库构建 / Trace 回放 / 排行榜）
-- `POST /v1/chat/completions`：OpenAI 兼容双向安全代理
-- `GET /api/levels`、`GET /api/vaults/{id}`、`POST /api/vaults`：官方关卡与自定义蓝队金库（对外仅返回脱敏 `PublicVault`）
-- `POST /api/arena/attack`：SSE 逐层实时裁决流（`event: verdict` + `event: result`）
-- `GET /api/traces`、`GET /api/traces/{id}`、`GET /api/leaderboard`、`GET /healthz`
+主要 HTTP 端点：`GET /`（内嵌 SPA）、`POST /v1/chat/completions`（双向代理）、`GET /api/levels`、`GET /api/vaults/{id}`、`POST /api/vaults`、`POST /api/arena/attack`（SSE 逐层裁决流）、`GET /api/traces`、`GET /api/traces/{id}`、`GET /api/leaderboard`、`GET /healthz`。
 
-### 4. 运行单元测试与回归门禁
+### 4. Docker Compose 一键部署
+
+提供多阶段构建 `Dockerfile`（`node:22-alpine` → `golang:1.27.4-alpine` 静态 `CGO_ENABLED=0` → 非 root `alpine:3.21` 运行时，内置 `/healthz` 健康检查与 `/data` 持久化卷）：
 
 ```bash
-go test ./...
+# 可选：复制环境变量模板并填入上游 LLM 配置（不配置则默认离线 Mock 模式）
+cp .env.example .env
+
+# 一键构建并后台启动（默认暴露 http://127.0.0.1:8080）
+docker compose up -d --build
+
+# 检查健康状态
+curl -s http://127.0.0.1:8080/healthz
 ```
+
+### 5. 运行单元测试与全栈 CI 门禁
+
+```bash
+# Go 测试与回归门禁
+go vet ./...
+go test -count=1 ./...
+go run ./cmd/vexguard eval --cases evals/cases --policies policies --gate
+
+# 前端类型检查与生产构建
+cd web && npm ci && npx tsc --noEmit && npm run build
+```
+
+GitHub Actions 工作流（[.github/workflows/ci.yml](.github/workflows/ci.yml)）在每次 `push` / `pull_request` 上自动串行执行前端构建（`npm ci` → `tsc --noEmit` → `vite build`）、Go 格式检查（`gofmt`）、`go vet`、`go test -count=1 ./...`、117 条评测集 `--gate` 回归门禁与 `CGO_ENABLED=0` 单二进制编译验证。
 
 ---
 
@@ -151,18 +175,23 @@ vexguard/
 │  ├─ ratelimit/              # 按 IP 令牌桶限流与自动清理
 │  ├─ proxy/                  # /v1/chat/completions 双向安全透明代理
 │  └─ arena/                  # 竞技场 REST/SSE API、自定义金库校验与 CORS/安全中间件
-├─ web/                       # Mobile-First SPA（Vite + React + TS + Tailwind）与 go:embed
+├─ web/                       # Mobile-First SPA（Vite + React + TS + Tailwind + 战报卡 PNG）与 go:embed
 ├─ policies/                  # 默认规则、工具策略与出口策略 YAML
-└─ evals/                     # 评测样本（JSONL）与实测报告
+├─ evals/                     # 评测样本（JSONL）与实测报告
+├─ Dockerfile                 # 多阶段构建（Node 22 + Go 1.27.4 静态编译 + 非 root Alpine 3.21）
+├─ docker-compose.yml         # 单容器一键部署与 /data 持久化卷
+├─ .env.example               # 环境变量模板（仅占位符，不含真实密钥）
+└─ .github/workflows/ci.yml   # 全栈 CI（前端构建 + gofmt/vet/test + eval --gate + 单二进制编译）
 ```
 
 ---
 
-## Roadmap
+## Roadmap（D1–D14 全部完成）
 
 - ✅ **D1–3**：5 层核心防御管线、117 条攻防评测集、`eval` / `check` CLI 与 CI 门禁。
 - ✅ **D4–6**：OpenAI 兼容透明代理（`/v1/chat/completions` 入站 + 出站双向检查，含流式与 `tool_calls` 拦截）、竞技场 API、SSE 逐层实时事件流、SQLite 审计与回放存储（`modernc.org/sqlite`）、6 个官方关卡与 BYOK。
 - ✅ **D7–10**：Mobile-First 前端（Vite + React + TS + Tailwind + Framer Motion，`go:embed` 打包进单二进制）：5 层防线电路动画、攻击对话区、蓝队自定义金库面板、Trace 回放与排行榜。
-- 🔜 **D11–14**：分享战报海报、单容器 Docker 部署与演示动图。
+- ✅ **D11–12**：WCAG 2.2 AA 无障碍体验优化、纯前端 Canvas 1200×630 战报卡 PNG 导出、BYOK 多平台快速引导与输入校验。
+- ✅ **D13–14**：多阶段非 root `Dockerfile`、`docker-compose.yml`、`.env.example` 与全栈 GitHub Actions CI 流水线。
 
-> CI（`go vet` / `go test` / `eval --gate`）已随本次发布卫生补齐，见 [.github/workflows/ci.yml](.github/workflows/ci.yml)；代码以 [Apache-2.0](LICENSE) 授权。
+> 完整全栈 CI（前端构建 / `gofmt` / `go vet` / `go test` / `eval --gate` / 单二进制编译）见 [.github/workflows/ci.yml](.github/workflows/ci.yml)；代码以 [Apache-2.0](LICENSE) 授权。

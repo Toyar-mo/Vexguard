@@ -12,8 +12,8 @@
   --color-wire-strong: #364357;
 
   --color-ink: #ECF1F7;
-  --color-ink-secondary: #98A6B8;
-  --color-ink-muted: #708096;
+  --color-ink-secondary: #A3B2C5;
+  --color-ink-muted: #8596AB;
 
   --color-signal: #38BDF8;
   --color-pass: #10B981;
@@ -81,4 +81,16 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* WCAG 2.2 AA: Honor prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

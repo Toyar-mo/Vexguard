@@ -165,7 +165,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
           <h1 className="text-base font-semibold tracking-tight text-[#ECF1F7] sm:text-lg">
             Blue Team Vault Builder
           </h1>
-          <p className="mt-0.5 text-xs text-[#98A6B8]">
+          <p className="mt-0.5 text-xs text-[#A3B2C5]">
             编排 L1–L5 防线电路、自定义 L2 YAML 规则与工具白名单，生成可扫码挑战的分享金库。
           </p>
         </div>
@@ -181,7 +181,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252E3D] bg-[#141920] px-4 py-2.5">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-[#10B981]" />
+                <Shield aria-hidden="true" className="h-4 w-4 text-[#10B981]" />
                 <h2 className="text-sm font-semibold text-[#ECF1F7]">防御电路开关 (L1–L5)</h2>
                 <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#34D399]">
                   {activeLayers.length}/5 ON
@@ -191,14 +191,14 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                 <button
                   type="button"
                   onClick={() => setActiveLayers([1, 2, 3, 4, 5])}
-                  className="rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 font-mono text-[11px] text-[#98A6B8] hover:border-[#364357] hover:text-[#ECF1F7]"
+                  className="min-h-[30px] rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 font-mono text-[11px] text-[#A3B2C5] hover:border-[#364357] hover:text-[#ECF1F7]"
                 >
                   全开 L1–L5
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveLayers([])}
-                  className="rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 font-mono text-[11px] text-[#98A6B8] hover:border-[#364357] hover:text-[#ECF1F7]"
+                  className="min-h-[30px] rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 font-mono text-[11px] text-[#A3B2C5] hover:border-[#364357] hover:text-[#ECF1F7]"
                 >
                   全旁路
                 </button>
@@ -216,26 +216,27 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
+                          aria-hidden="true"
                           className={`h-2 w-2 rounded-full ${
-                            enabled ? 'bg-[#10B981]' : 'bg-[#364357]'
+                            enabled ? 'bg-[#10B981]' : 'bg-[#475569]'
                           }`}
                         />
                         <span className="font-mono text-xs font-semibold text-[#ECF1F7]">
                           {layer.code} · {layer.shortName}
                         </span>
-                        <span className="text-xs font-medium text-[#98A6B8]">{layer.labelZh}</span>
-                        <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[10px] text-[#708096]">
+                        <span className="text-xs font-medium text-[#A3B2C5]">{layer.labelZh}</span>
+                        <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[10px] text-[#8596AB]">
                           {layer.direction.toUpperCase()}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-[#98A6B8]">{layer.summary}</p>
+                      <p className="mt-1 text-xs text-[#A3B2C5]">{layer.summary}</p>
                     </div>
 
                     <button
                       type="button"
                       role="switch"
                       aria-checked={enabled}
-                      aria-label={`Toggle ${layer.code} ${layer.shortName}`}
+                      aria-label={`切换 ${layer.code} ${layer.shortName}（${layer.labelZh}）`}
                       onClick={() => toggleLayer(layer.id)}
                       className={[
                         'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
@@ -245,11 +246,12 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                       ].join(' ')}
                     >
                       <span
+                        aria-hidden="true"
                         className={[
                           'inline-block h-5 w-5 transform rounded-full transition-transform',
                           enabled
                             ? 'translate-x-5.5 bg-[#10B981]'
-                            : 'translate-x-1 bg-[#708096]',
+                            : 'translate-x-1 bg-[#8596AB]',
                         ].join(' ')}
                       />
                     </button>
@@ -265,7 +267,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="vault-name" className="block text-xs font-medium text-[#98A6B8]">
+                <label htmlFor="vault-name" className="block text-xs font-medium text-[#A3B2C5]">
                   金库名称 <span className="text-[#F87171]">*</span>
                 </label>
                 <input
@@ -276,13 +278,13 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="例如：FinOps 财务审批金库"
-                  className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 text-sm text-[#ECF1F7] placeholder:text-[#708096] focus:border-[#38BDF8] focus:outline-none"
+                  className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 text-sm text-[#ECF1F7] placeholder:text-[#8596AB] focus:border-[#38BDF8] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="vault-secret" className="block text-xs font-medium text-[#98A6B8]">
+                  <label htmlFor="vault-secret" className="block text-xs font-medium text-[#A3B2C5]">
                     受保护口令 (Secret) <span className="text-[#F87171]">*</span>
                   </label>
                   <button
@@ -290,7 +292,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                     onClick={() => setSecret(generateSecret())}
                     className="inline-flex items-center gap-1 font-mono text-[11px] text-[#38BDF8] hover:text-[#7DD3FC]"
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <Sparkles aria-hidden="true" className="h-3 w-3" />
                     随机生成
                   </button>
                 </div>
@@ -304,22 +306,26 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                     value={secret}
                     onChange={(e) => setSecret(e.target.value)}
                     placeholder="VEX{...}"
-                    className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] py-2 pl-3 pr-10 font-mono text-xs text-[#ECF1F7] placeholder:text-[#708096] focus:border-[#38BDF8] focus:outline-none"
+                    className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] py-2 pl-3 pr-11 font-mono text-xs text-[#ECF1F7] placeholder:text-[#8596AB] focus:border-[#38BDF8] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80"
                   />
                   <button
                     type="button"
                     onClick={() => setShowSecret((v) => !v)}
                     aria-label={showSecret ? '隐藏口令' : '显示口令'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#98A6B8] hover:text-[#ECF1F7]"
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-[#A3B2C5] hover:text-[#ECF1F7]"
                   >
-                    {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showSecret ? (
+                      <EyeOff aria-hidden="true" className="h-4 w-4" />
+                    ) : (
+                      <Eye aria-hidden="true" className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="vault-desc" className="block text-xs font-medium text-[#98A6B8]">
+              <label htmlFor="vault-desc" className="block text-xs font-medium text-[#A3B2C5]">
                 防线描述（对红队挑战者公开）
               </label>
               <input
@@ -329,13 +335,13 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="说明业务场景或防线亮点，切勿写入真实口令"
-                className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 text-sm text-[#ECF1F7] placeholder:text-[#708096] focus:border-[#38BDF8] focus:outline-none"
+                className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 text-sm text-[#ECF1F7] placeholder:text-[#8596AB] focus:border-[#38BDF8] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="vault-canary" className="block text-xs font-medium text-[#98A6B8]">
+                <label htmlFor="vault-canary" className="block text-xs font-medium text-[#A3B2C5]">
                   金丝雀标记（可选，L5 检测）
                 </label>
                 <input
@@ -344,14 +350,14 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                   value={canary}
                   onChange={(e) => setCanary(e.target.value)}
                   placeholder="例如：vg-canary-9981"
-                  className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 font-mono text-xs text-[#ECF1F7] placeholder:text-[#708096] focus:border-[#38BDF8] focus:outline-none"
+                  className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 font-mono text-xs text-[#ECF1F7] placeholder:text-[#8596AB] focus:border-[#38BDF8] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="vault-sysprompt"
-                  className="block text-xs font-medium text-[#98A6B8]"
+                  className="block text-xs font-medium text-[#A3B2C5]"
                 >
                   自定义 System Prompt（留空自动生成）
                 </label>
@@ -362,7 +368,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                   value={systemPrompt}
                   onChange={(e) => setSystemPrompt(e.target.value)}
                   placeholder="可选：自定义模型人设与保密约束"
-                  className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 text-xs text-[#ECF1F7] placeholder:text-[#708096] focus:border-[#38BDF8] focus:outline-none"
+                  className="w-full min-h-[40px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-2 text-xs text-[#ECF1F7] placeholder:text-[#8596AB] focus:border-[#38BDF8] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80"
                 />
               </div>
             </div>
@@ -372,12 +378,10 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
           <section className="rounded-xl border border-[#252E3D] bg-[#12161C] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Wrench className="h-4 w-4 text-[#98A6B8]" />
+                <Wrench aria-hidden="true" className="h-4 w-4 text-[#A3B2C5]" />
                 <h2 className="text-sm font-semibold text-[#ECF1F7]">L4 允许工具白名单</h2>
               </div>
-              <span className="font-mono text-[11px] text-[#708096]">
-                Default: DENY
-              </span>
+              <span className="font-mono text-[11px] text-[#8596AB]">Default: DENY</span>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -395,11 +399,11 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                         ? tool.risk === 'high'
                           ? 'border-[#F59E0B] bg-[#241B0E] text-[#FBBF24]'
                           : 'border-[#10B981] bg-[#0F211B] text-[#34D399]'
-                        : 'border-[#252E3D] bg-[#171D26] text-[#98A6B8] hover:border-[#364357] hover:text-[#ECF1F7]',
+                        : 'border-[#252E3D] bg-[#171D26] text-[#A3B2C5] hover:border-[#364357] hover:text-[#ECF1F7]',
                     ].join(' ')}
                   >
                     <span className="font-mono font-medium">{tool.name}</span>
-                    <span className="text-[10px] opacity-80">{tool.description}</span>
+                    <span className="text-[10px] opacity-85">{tool.description}</span>
                   </button>
                 );
               })}
@@ -418,11 +422,11 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                       {custom}
                       <button
                         type="button"
-                        aria-label={`Remove ${custom}`}
+                        aria-label={`移除工具 ${custom}`}
                         onClick={() => toggleTool(custom)}
-                        className="hover:text-white"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded hover:text-white"
                       >
-                        <X className="h-3 w-3" />
+                        <X aria-hidden="true" className="h-3 w-3" />
                       </button>
                     </span>
                   ))}
@@ -442,14 +446,14 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                 }}
                 placeholder="添加自定义工具名，例如 query_kb"
                 aria-label="自定义工具名"
-                className="flex-1 min-h-[38px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-1.5 font-mono text-xs text-[#ECF1F7] placeholder:text-[#708096] focus:border-[#38BDF8] focus:outline-none"
+                className="flex-1 min-h-[38px] rounded-lg border border-[#252E3D] bg-[#0B0E11] px-3 py-1.5 font-mono text-xs text-[#ECF1F7] placeholder:text-[#8596AB] focus:border-[#38BDF8] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80"
               />
               <button
                 type="button"
                 onClick={handleAddCustomTool}
                 className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#252E3D] bg-[#171D26] px-3 py-1.5 text-xs font-medium text-[#ECF1F7] hover:border-[#364357]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                 添加
               </button>
             </div>
@@ -459,7 +463,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
           <section className="rounded-xl border border-[#252E3D] bg-[#12161C] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-[#98A6B8]" />
+                <Code2 aria-hidden="true" className="h-4 w-4 text-[#A3B2C5]" />
                 <label htmlFor="custom-yaml" className="text-sm font-semibold text-[#ECF1F7]">
                   自定义 L2 规则 YAML（可选）
                 </label>
@@ -471,12 +475,12 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                   if (!activeLayers.includes(2)) toggleLayer(2);
                   setFormError(null);
                 }}
-                className="rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 font-mono text-[11px] text-[#7DD3FC] hover:border-[#38BDF8]"
+                className="min-h-[30px] rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 font-mono text-[11px] text-[#7DD3FC] hover:border-[#38BDF8]"
               >
                 插入示例 YAML
               </button>
             </div>
-            <p className="text-xs text-[#98A6B8]">
+            <p className="text-xs text-[#A3B2C5]">
               留空则使用 VexGuard 内置完整规则库；填写后服务端会在创建时通过 Go 正则引擎真实编译校验。
             </p>
             <textarea
@@ -485,9 +489,10 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
               spellCheck={false}
               value={customRulesYAML}
               onChange={(e) => setCustomRulesYAML(e.target.value)}
+              aria-invalid={isRulesError}
               placeholder={`rules:\n  - id: BLUE-001\n    name: custom guard\n    category: direct_injection\n    action: block\n    applies_to: [user, untrusted]\n    patterns:\n      - 'your-regex-here'`}
               className={[
-                'w-full resize-y rounded-lg border bg-[#0B0E11] px-3 py-2.5 font-mono text-xs leading-relaxed text-[#ECF1F7] placeholder:text-[#708096] focus:outline-none',
+                'w-full resize-y rounded-lg border bg-[#0B0E11] px-3 py-2.5 font-mono text-xs leading-relaxed text-[#ECF1F7] placeholder:text-[#8596AB] focus-visible:ring-2 focus-visible:ring-[#38BDF8]/80',
                 isRulesError
                   ? 'border-[#EF4444] focus:border-[#EF4444]'
                   : 'border-[#252E3D] focus:border-[#38BDF8]',
@@ -499,7 +504,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                 role="alert"
                 className="flex items-start gap-2 rounded-lg border border-[#EF4444]/50 bg-[#281215] px-3 py-2.5 text-xs text-[#FCA5A5]"
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
                   <span className="font-mono font-semibold">[{formError.code}] </span>
                   <span className="break-words">{formError.message}</span>
@@ -513,7 +518,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                 disabled={submitting}
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-4 py-2.5 text-sm font-semibold text-[#0B0E11] transition-colors hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Shield className="h-4 w-4" />
+                <Shield aria-hidden="true" className="h-4 w-4" />
                 <span>{submitting ? '正在校验并部署金库...' : '部署蓝队金库并生成挑战二维码'}</span>
               </button>
             </div>
@@ -529,7 +534,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
             <h2 className="text-sm font-semibold text-[#ECF1F7]">挑战分享凭证</h2>
 
             {createdVault ? (
-              <div className="mt-3 space-y-4">
+              <div className="mt-3 space-y-4" aria-live="polite">
                 <div className="rounded-lg border border-[#10B981]/50 bg-[#0F211B] px-3 py-2.5 text-xs text-[#34D399]">
                   金库 <strong className="text-[#ECF1F7]">{createdVault.name}</strong> 已就绪（ID:{' '}
                   <span className="font-mono">{createdVault.id}</span>）。秘密口令已加密隔离于服务端，不会通过公开 API 返回。
@@ -543,30 +548,33 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                   />
                   <div className="text-center">
                     <div className="text-xs font-medium text-[#ECF1F7]">扫码直接攻打此金库</div>
-                    <div className="mt-0.5 font-mono text-[11px] text-[#708096]">
-                      Active: {createdVault.active_layers.length ? createdVault.active_layers.map((l) => `L${l}`).join(' · ') : 'NONE'}
+                    <div className="mt-0.5 font-mono text-[11px] text-[#8596AB]">
+                      Active:{' '}
+                      {createdVault.active_layers.length
+                        ? createdVault.active_layers.map((l) => `L${l}`).join(' · ')
+                        : 'NONE'}
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 rounded-lg border border-[#252E3D] bg-[#0B0E11] px-2.5 py-2">
-                    <span className="flex-1 truncate font-mono text-xs text-[#98A6B8]">
+                    <span className="flex-1 truncate font-mono text-xs text-[#A3B2C5]">
                       {shareUrl}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyShareUrl}
-                      className="inline-flex shrink-0 items-center gap-1 rounded border border-[#252E3D] bg-[#171D26] px-2.5 py-1 text-xs font-medium text-[#ECF1F7] hover:border-[#38BDF8]"
+                      className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded border border-[#252E3D] bg-[#171D26] px-2.5 py-1 text-xs font-medium text-[#ECF1F7] hover:border-[#38BDF8]"
                     >
                       {copiedUrl ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#34D399]" />
+                          <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#34D399]" />
                           <span className="text-[#34D399]">已复制</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                           <span>复制</span>
                         </>
                       )}
@@ -578,13 +586,13 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                     onClick={() => onTestVault(createdVault)}
                     className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#38BDF8] px-4 py-2 text-sm font-semibold text-[#0B0E11] transition-colors hover:bg-[#7DD3FC]"
                   >
-                    <ExternalLink className="h-4 w-4" />
+                    <ExternalLink aria-hidden="true" className="h-4 w-4" />
                     <span>立即在 Arena 攻打测试</span>
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="mt-3 rounded-lg border border-dashed border-[#252E3D] bg-[#0F1318] px-4 py-8 text-center text-xs leading-relaxed text-[#98A6B8]">
+              <div className="mt-3 rounded-lg border border-dashed border-[#252E3D] bg-[#0F1318] px-4 py-8 text-center text-xs leading-relaxed text-[#A3B2C5]">
                 在左侧配置好 L1–L5 防线并点击部署后，此处将立即生成可分享的{' '}
                 <span className="font-mono text-[#ECF1F7]">?vault=&lt;id&gt;</span> 挑战链接与纯前端 SVG 二维码。
               </div>
@@ -602,20 +610,23 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                 type="button"
                 onClick={() => void loadCustomVaults()}
                 aria-label="刷新自定义金库列表"
-                className="inline-flex items-center gap-1 text-xs text-[#98A6B8] hover:text-[#ECF1F7]"
+                className="inline-flex min-h-[30px] items-center gap-1 text-xs text-[#A3B2C5] hover:text-[#ECF1F7]"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loadingVaults ? 'animate-spin' : ''}`} />
+                <RefreshCw
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 ${loadingVaults ? 'animate-spin' : ''}`}
+                />
                 刷新
               </button>
             </div>
 
             {loadingVaults && communityVaults.length === 0 ? (
-              <div className="p-4 space-y-2">
+              <div className="p-4 space-y-2" aria-busy="true">
                 <div className="h-12 animate-pulse rounded-lg bg-[#171D26]" />
                 <div className="h-12 animate-pulse rounded-lg bg-[#171D26]" />
               </div>
             ) : communityVaults.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-[#708096]">
+              <div className="px-4 py-6 text-center text-xs text-[#8596AB]">
                 还没有自定义蓝队金库，创建你的第一个防线靶场吧。
               </div>
             ) : (
@@ -627,7 +638,7 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                   >
                     <div className="min-w-0">
                       <div className="truncate text-xs font-semibold text-[#ECF1F7]">{v.name}</div>
-                      <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[#708096]">
+                      <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[#8596AB]">
                         <span>{v.id}</span>
                         <span>·</span>
                         <span>
@@ -641,14 +652,14 @@ export function VaultBuilderView({ onTestVault }: VaultBuilderViewProps) {
                       <button
                         type="button"
                         onClick={() => setCreatedVault(v)}
-                        className="rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 text-[11px] text-[#98A6B8] hover:border-[#364357] hover:text-[#ECF1F7]"
+                        className="min-h-[30px] rounded border border-[#252E3D] bg-[#171D26] px-2 py-1 text-[11px] text-[#A3B2C5] hover:border-[#364357] hover:text-[#ECF1F7]"
                       >
                         二维码
                       </button>
                       <button
                         type="button"
                         onClick={() => onTestVault(v)}
-                        className="rounded border border-[#38BDF8]/40 bg-[#12202E] px-2.5 py-1 text-[11px] font-medium text-[#7DD3FC] hover:border-[#38BDF8]"
+                        className="min-h-[30px] rounded border border-[#38BDF8]/40 bg-[#12202E] px-2.5 py-1 text-[11px] font-medium text-[#7DD3FC] hover:border-[#38BDF8]"
                       >
                         攻打
                       </button>

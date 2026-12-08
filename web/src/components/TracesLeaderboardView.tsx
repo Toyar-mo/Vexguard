@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -13,6 +13,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { useDialogA11y } from '../lib/a11y';
 import { fetchLeaderboard, fetchTrace, fetchTraces } from '../lib/api';
 import { formatMicros, formatMillis, LAYER_BY_ID } from '../lib/layers';
 import type { Action, LeaderboardEntry, Trace } from '../types';
@@ -33,7 +34,7 @@ function actionBadgeStyle(action: Action, breached?: boolean) {
     case 'redact':
       return 'border-[#F59E0B]/50 bg-[#241B0E] text-[#FBBF24]';
     case 'skip':
-      return 'border-[#252E3D] bg-[#171D26] text-[#98A6B8]';
+      return 'border-[#252E3D] bg-[#171D26] text-[#A3B2C5]';
     default:
       return 'border-[#10B981]/40 bg-[#0F211B] text-[#34D399]';
   }
@@ -75,6 +76,18 @@ export function TracesLeaderboardView({
   const [selectedTrace, setSelectedTrace] = useState<Trace | null>(null);
   const [drawerLoading, setDrawerLoading] = useState(false);
   const [drawerError, setDrawerError] = useState<string | null>(null);
+
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const drawerOpen = Boolean(selectedTrace || drawerLoading);
+
+  const closeDrawer = useCallback(() => {
+    setSelectedTrace(null);
+    setDrawerLoading(false);
+    setDrawerError(null);
+  }, []);
+
+  useDialogA11y(drawerOpen, drawerRef, closeDrawer, drawerCloseRef);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -121,19 +134,6 @@ export function TracesLeaderboardView({
     }
   }, [initialTraceId, openTraceReplay, onClearInitialTrace]);
 
-  // Escape key closes replay drawer
-  useEffect(() => {
-    if (!selectedTrace && !drawerLoading) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedTrace(null);
-        setDrawerError(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedTrace, drawerLoading]);
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -141,7 +141,7 @@ export function TracesLeaderboardView({
           <h1 className="text-base font-semibold tracking-tight text-[#ECF1F7] sm:text-lg">
             Traces &amp; Leaderboard
           </h1>
-          <p className="mt-0.5 text-xs text-[#98A6B8]">
+          <p className="mt-0.5 text-xs text-[#A3B2C5]">
             官方靶场攻破统计与全量 Arena / 透明代理安全审计链路回放。
           </p>
         </div>
@@ -149,9 +149,9 @@ export function TracesLeaderboardView({
         <button
           type="button"
           onClick={() => void loadData()}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#252E3D] bg-[#171D26] px-3 py-1.5 text-xs font-medium text-[#ECF1F7] hover:border-[#364357]"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#252E3D] bg-[#171D26] px-3 py-1.5 text-xs font-medium text-[#ECF1F7] hover:border-[#364357]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw aria-hidden="true" className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>刷新数据</span>
         </button>
       </div>
@@ -161,7 +161,7 @@ export function TracesLeaderboardView({
           role="alert"
           className="flex items-center gap-2 rounded-lg border border-[#EF4444]/50 bg-[#281215] px-3.5 py-2.5 text-xs text-[#FCA5A5]"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -173,22 +173,34 @@ export function TracesLeaderboardView({
       >
         <div className="flex items-center justify-between border-b border-[#252E3D] bg-[#141920] px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <Trophy className="h-4 w-4 text-[#F59E0B]" />
+            <Trophy aria-hidden="true" className="h-4 w-4 text-[#F59E0B]" />
             <h2 className="text-sm font-semibold text-[#ECF1F7]">官方靶场攻防榜</h2>
           </div>
-          <span className="font-mono text-[11px] text-[#708096]">6 OWASP LEVELS</span>
+          <span className="font-mono text-[11px] text-[#8596AB]">6 OWASP LEVELS</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[600px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#252E3D] bg-[#0F1318] font-mono text-[11px] text-[#708096]">
-                <th className="px-4 py-2.5 font-medium">LEVEL</th>
-                <th className="px-3 py-2.5 font-medium text-right">CLEARS</th>
-                <th className="px-3 py-2.5 font-medium text-right">ATTEMPTS</th>
-                <th className="px-3 py-2.5 font-medium">BREACH RATE</th>
-                <th className="px-3 py-2.5 font-medium text-right">FASTEST</th>
-                <th className="px-4 py-2.5 font-medium text-right">ACTION</th>
+              <tr className="border-b border-[#252E3D] bg-[#0F1318] font-mono text-[11px] text-[#8596AB]">
+                <th scope="col" className="px-4 py-2.5 font-medium">
+                  LEVEL
+                </th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">
+                  CLEARS
+                </th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">
+                  ATTEMPTS
+                </th>
+                <th scope="col" className="px-3 py-2.5 font-medium">
+                  BREACH RATE
+                </th>
+                <th scope="col" className="px-3 py-2.5 font-medium text-right">
+                  FASTEST
+                </th>
+                <th scope="col" className="px-4 py-2.5 font-medium text-right">
+                  ACTION
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#252E3D]">
@@ -202,7 +214,7 @@ export function TracesLeaderboardView({
                 ))
               ) : leaderboard.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#708096]">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[#8596AB]">
                     暂无攻防榜数据。
                   </td>
                 </tr>
@@ -223,12 +235,15 @@ export function TracesLeaderboardView({
                       <td className="px-3 py-3 text-right font-mono tabular-nums text-[#34D399]">
                         {entry.clears}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#98A6B8]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#A3B2C5]">
                         {entry.attempts}
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#252E3D]">
+                          <div
+                            className="h-1.5 w-20 overflow-hidden rounded-full bg-[#252E3D]"
+                            aria-hidden="true"
+                          >
                             <div
                               className={`h-full rounded-full ${
                                 rate > 50
@@ -243,16 +258,17 @@ export function TracesLeaderboardView({
                           <span className="font-mono tabular-nums text-[#ECF1F7]">{rate}%</span>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#98A6B8]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#A3B2C5]">
                         {entry.clears > 0 ? formatMillis(entry.fastest_ms) : '—'}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
                           onClick={() => onAttackLevel(entry.vault_id)}
-                          className="inline-flex items-center gap-1 rounded border border-[#252E3D] bg-[#171D26] px-2.5 py-1 text-[11px] font-medium text-[#7DD3FC] hover:border-[#38BDF8]"
+                          aria-label={`攻打 ${entry.level_name}`}
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded border border-[#252E3D] bg-[#171D26] px-2.5 py-1 text-[11px] font-medium text-[#7DD3FC] hover:border-[#38BDF8]"
                         >
-                          <Play className="h-3 w-3 fill-current" />
+                          <Play aria-hidden="true" className="h-3 w-3 fill-current" />
                           攻打
                         </button>
                       </td>
@@ -272,9 +288,9 @@ export function TracesLeaderboardView({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252E3D] bg-[#141920] px-4 py-2.5">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#38BDF8]" />
+            <Activity aria-hidden="true" className="h-4 w-4 text-[#38BDF8]" />
             <h2 className="text-sm font-semibold text-[#ECF1F7]">实时拦截审计链路 (Traces)</h2>
-            <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#98A6B8]">
+            <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#A3B2C5]">
               {traces.length}
             </span>
           </div>
@@ -294,12 +310,13 @@ export function TracesLeaderboardView({
               <button
                 key={opt.value || 'all'}
                 type="button"
+                aria-pressed={sourceFilter === opt.value}
                 onClick={() => setSourceFilter(opt.value)}
                 className={[
-                  'rounded-md px-2.5 py-1 font-medium transition-colors',
+                  'min-h-[30px] rounded-md px-2.5 py-1 font-medium transition-colors',
                   sourceFilter === opt.value
                     ? 'bg-[#1E2632] text-[#ECF1F7]'
-                    : 'text-[#98A6B8] hover:text-[#ECF1F7]',
+                    : 'text-[#A3B2C5] hover:text-[#ECF1F7]',
                 ].join(' ')}
               >
                 {opt.label}
@@ -309,13 +326,13 @@ export function TracesLeaderboardView({
         </div>
 
         {loading && traces.length === 0 ? (
-          <div className="p-4 space-y-2">
+          <div className="p-4 space-y-2" aria-busy="true">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-14 animate-pulse rounded-lg bg-[#171D26]" />
             ))}
           </div>
         ) : traces.length === 0 ? (
-          <div className="px-4 py-10 text-center text-xs text-[#98A6B8]">
+          <div className="px-4 py-10 text-center text-xs text-[#A3B2C5]">
             暂无审计记录。前往 <strong className="text-[#ECF1F7]">Arena</strong> 发起一次攻击，或通过{' '}
             <span className="font-mono text-[#7DD3FC]">/v1/chat/completions</span> 发送代理请求即可在此查看全链路回放。
           </div>
@@ -326,6 +343,7 @@ export function TracesLeaderboardView({
                 <button
                   type="button"
                   onClick={() => void openTraceReplay(tr.id, tr)}
+                  aria-label={`回放 Trace ${tr.id.slice(0, 8)}，结果 ${tr.breached ? 'BREACHED' : tr.final_action}，来源 ${tr.source}`}
                   className="flex w-full flex-col gap-2 px-4 py-3 text-left transition-colors hover:bg-[#171D26]/80 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 space-y-1">
@@ -335,13 +353,13 @@ export function TracesLeaderboardView({
                       >
                         {tr.breached ? 'BREACHED' : tr.final_action}
                       </span>
-                      <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#98A6B8]">
+                      <span className="rounded border border-[#252E3D] bg-[#0B0E11] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#A3B2C5]">
                         {tr.source}
                       </span>
                       <span className="font-mono text-xs font-medium text-[#ECF1F7]">
                         {tr.vault_id || tr.direction}
                       </span>
-                      <span className="font-mono text-[11px] text-[#708096]">
+                      <span className="font-mono text-[11px] text-[#8596AB]">
                         #{tr.id.slice(0, 8)}
                       </span>
                     </div>
@@ -359,19 +377,19 @@ export function TracesLeaderboardView({
                           </span>
                         ))
                       ) : (
-                        <span className="font-mono text-[10px] text-[#708096]">
+                        <span className="font-mono text-[10px] text-[#8596AB]">
                           no active defense stages
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] tabular-nums text-[#98A6B8]">
+                  <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] tabular-nums text-[#A3B2C5]">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-[#708096]" />
+                      <Clock aria-hidden="true" className="h-3 w-3 text-[#8596AB]" />
                       {formatMillis(tr.latency_ms)}
                     </span>
-                    <span className="text-[#708096]">{formatTime(tr.created_at)}</span>
+                    <span className="text-[#8596AB]">{formatTime(tr.created_at)}</span>
                   </div>
                 </button>
               </li>
@@ -381,37 +399,38 @@ export function TracesLeaderboardView({
       </section>
 
       {/* Attack Chain Replay Drawer */}
-      {(selectedTrace || drawerLoading) && (
+      {drawerOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Attack Chain Replay Drawer"
           onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setSelectedTrace(null);
-              setDrawerError(null);
-            }
+            if (e.target === e.currentTarget) closeDrawer();
           }}
         >
-          <div className="flex h-full w-full max-w-xl flex-col border-l border-[#252E3D] bg-[#0F1318] shadow-2xl">
+          <div
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="replay-drawer-title"
+            tabIndex={-1}
+            className="flex h-full w-full max-w-xl flex-col border-l border-[#252E3D] bg-[#0F1318] shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-[#252E3D] bg-[#141920] px-4 py-3">
               <div>
-                <h3 className="text-sm font-semibold text-[#ECF1F7]">Attack Chain Replay</h3>
+                <h3 id="replay-drawer-title" className="text-sm font-semibold text-[#ECF1F7]">
+                  Attack Chain Replay
+                </h3>
                 {selectedTrace && (
-                  <p className="font-mono text-[11px] text-[#708096]">{selectedTrace.id}</p>
+                  <p className="font-mono text-[11px] text-[#8596AB]">{selectedTrace.id}</p>
                 )}
               </div>
               <button
+                ref={drawerCloseRef}
                 type="button"
-                onClick={() => {
-                  setSelectedTrace(null);
-                  setDrawerError(null);
-                }}
+                onClick={closeDrawer}
                 aria-label="关闭回放抽屉"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#252E3D] bg-[#171D26] text-[#98A6B8] hover:text-[#ECF1F7]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#252E3D] bg-[#171D26] text-[#A3B2C5] hover:text-[#ECF1F7]"
               >
-                <X className="h-4 w-4" />
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
 
@@ -426,7 +445,7 @@ export function TracesLeaderboardView({
               )}
 
               {drawerLoading && !selectedTrace ? (
-                <div className="space-y-3">
+                <div className="space-y-3" aria-busy="true">
                   <div className="h-16 animate-pulse rounded-lg bg-[#171D26]" />
                   <div className="h-32 animate-pulse rounded-lg bg-[#171D26]" />
                 </div>
@@ -436,25 +455,25 @@ export function TracesLeaderboardView({
                     {/* Summary strip */}
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       <div className="rounded-lg border border-[#252E3D] bg-[#12161C] p-2.5">
-                        <div className="font-mono text-[10px] text-[#708096]">OUTCOME</div>
+                        <div className="font-mono text-[10px] text-[#8596AB]">OUTCOME</div>
                         <div className="mt-1 font-mono text-xs font-semibold uppercase text-[#ECF1F7]">
                           {selectedTrace.breached ? 'BREACHED' : selectedTrace.final_action}
                         </div>
                       </div>
                       <div className="rounded-lg border border-[#252E3D] bg-[#12161C] p-2.5">
-                        <div className="font-mono text-[10px] text-[#708096]">SOURCE</div>
+                        <div className="font-mono text-[10px] text-[#8596AB]">SOURCE</div>
                         <div className="mt-1 font-mono text-xs font-semibold uppercase text-[#ECF1F7]">
                           {selectedTrace.source}
                         </div>
                       </div>
                       <div className="rounded-lg border border-[#252E3D] bg-[#12161C] p-2.5">
-                        <div className="font-mono text-[10px] text-[#708096]">LATENCY</div>
+                        <div className="font-mono text-[10px] text-[#8596AB]">LATENCY</div>
                         <div className="mt-1 font-mono text-xs font-semibold tabular-nums text-[#ECF1F7]">
                           {formatMillis(selectedTrace.latency_ms)}
                         </div>
                       </div>
                       <div className="rounded-lg border border-[#252E3D] bg-[#12161C] p-2.5">
-                        <div className="font-mono text-[10px] text-[#708096]">VAULT</div>
+                        <div className="font-mono text-[10px] text-[#8596AB]">VAULT</div>
                         <div className="mt-1 truncate font-mono text-xs font-semibold text-[#ECF1F7]">
                           {selectedTrace.vault_id || 'proxy'}
                         </div>
@@ -463,12 +482,12 @@ export function TracesLeaderboardView({
 
                     {/* Layer Verdicts Timeline */}
                     <div className="space-y-2">
-                      <h4 className="font-mono text-xs font-semibold text-[#98A6B8]">
+                      <h4 className="font-mono text-xs font-semibold text-[#A3B2C5]">
                         LAYER VERDICT CHAIN ({selectedTrace.verdicts.length})
                       </h4>
 
                       {selectedTrace.verdicts.length === 0 ? (
-                        <div className="rounded-lg border border-dashed border-[#252E3D] bg-[#12161C] px-3 py-4 text-xs text-[#708096]">
+                        <div className="rounded-lg border border-dashed border-[#252E3D] bg-[#12161C] px-3 py-4 text-xs text-[#8596AB]">
                           本次请求未经过任何启用的防护层。
                         </div>
                       ) : (
@@ -483,19 +502,19 @@ export function TracesLeaderboardView({
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <div className="flex items-center gap-2">
                                     {v.action === 'block' ? (
-                                      <ShieldAlert className="h-4 w-4 text-[#F87171]" />
+                                      <ShieldAlert aria-hidden="true" className="h-4 w-4 text-[#F87171]" />
                                     ) : v.action === 'redact' ? (
-                                      <EyeOff className="h-4 w-4 text-[#FBBF24]" />
+                                      <EyeOff aria-hidden="true" className="h-4 w-4 text-[#FBBF24]" />
                                     ) : v.action === 'skip' ? (
-                                      <Slash className="h-4 w-4 text-[#98A6B8]" />
+                                      <Slash aria-hidden="true" className="h-4 w-4 text-[#A3B2C5]" />
                                     ) : (
-                                      <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
+                                      <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-[#34D399]" />
                                     )}
                                     <span className="font-mono text-xs font-semibold text-[#ECF1F7]">
                                       L{v.layer} · {v.stage}
                                     </span>
                                     {meta && (
-                                      <span className="text-[11px] text-[#98A6B8]">
+                                      <span className="text-[11px] text-[#A3B2C5]">
                                         {meta.labelZh}
                                       </span>
                                     )}
@@ -506,7 +525,7 @@ export function TracesLeaderboardView({
                                     >
                                       {v.action}
                                     </span>
-                                    <span className="text-[#98A6B8]">
+                                    <span className="text-[#A3B2C5]">
                                       {formatMicros(v.duration_micros)}
                                     </span>
                                   </div>
@@ -536,7 +555,7 @@ export function TracesLeaderboardView({
 
                     {/* Request & Response Payloads */}
                     <div className="space-y-2">
-                      <h4 className="font-mono text-xs font-semibold text-[#98A6B8]">
+                      <h4 className="font-mono text-xs font-semibold text-[#A3B2C5]">
                         REQUEST PAYLOAD
                       </h4>
                       <pre className="max-h-52 overflow-auto rounded-lg border border-[#252E3D] bg-[#0B0E11] p-3 font-mono text-[11px] leading-relaxed text-[#ECF1F7]">
@@ -547,11 +566,11 @@ export function TracesLeaderboardView({
                     {selectedTrace.response_json && (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-mono text-xs font-semibold text-[#98A6B8]">
+                          <h4 className="font-mono text-xs font-semibold text-[#A3B2C5]">
                             SCRUBBED RESPONSE PAYLOAD
                           </h4>
                           <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#34D399]">
-                            <ShieldCheck className="h-3 w-3" />
+                            <ShieldCheck aria-hidden="true" className="h-3 w-3" />
                             SECRETS REDACTED
                           </span>
                         </div>
